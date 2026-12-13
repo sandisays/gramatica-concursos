@@ -1,8 +1,11 @@
-# Gramática para concursos
+# Estudo para concursos
 
-App de estudo de Língua Portuguesa para concursos, pensado para tablet com caneta. Funciona offline depois de aberto uma vez.
+App de estudo para concursos, pensado para tablet com caneta. Funciona offline depois de aberto uma vez. Cada matéria tem sua cor e seu progresso; o plano de estudos é um só.
 
-## O que tem
+- **Português** (lilás): gramática e interpretação de textos.
+- **Veterinária** (verde): conhecimentos específicos de Medicina Veterinária — SUS, inspeção de produtos de origem animal (RIISPOA), epidemiologia, vigilância, zoonoses, PNCEBT, PNCRH, vacinação, farmacologia, clínica, ética e responsabilidade técnica. As normas foram conferidas no texto oficial em dezembro de 2026.
+
+## O que tem em Português
 
 - 26 capítulos de gramática e interpretação de textos, com aula do zero, exemplos certo × errado, exceções, macetes, resumo e mapa mental
 - 336 questões comentadas, incluindo questões inéditas no estilo Cebraspe, FGV, Cesgranrio e Fafipa

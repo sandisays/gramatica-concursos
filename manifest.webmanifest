@@ -1,7 +1,7 @@
 {
- "name": "Gramática para concursos",
- "short_name": "Gramática",
- "description": "Português para concursos: aulas, exemplos, questões comentadas, revisão espaçada e caderno com caneta. Funciona offline.",
+ "name": "Estudo para concursos",
+ "short_name": "Concursos",
+ "description": "Português e Veterinária para concursos: aulas, exemplos, questões comentadas, revisão espaçada e caderno com caneta. Funciona offline.",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
