@@ -16,7 +16,7 @@
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f4f5ec,#121409);--card:light-dark(#ffffff,#1c1f13);--ink:light-dark(#1f2316,#eef0e2);--mut:light-dark(#5f6650,#aab196);--line:light-dark(#dfe3cc,#33392a);--ol:#556b2f;--pri:light-dark(#556b2f,#7f9a45);--acc:light-dark(#46591f,#bdd18a);--soft:light-dark(#e9edd6,#2a3119);--ok:light-dark(#1b7a3c,#62d38f);--okb:light-dark(#e2f4e7,#15301f);--no:light-dark(#b3261e,#ff8f85);--nob:light-dark(#fbe6e3,#3a1714)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
 h1,h2,h3{line-height:1.15;margin:0 0 .45em;font-weight:700;letter-spacing:-.01em}h1{font-size:clamp(26px,4.4vw,40px)}h2{font-size:21px}
 a{color:var(--acc)}button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
@@ -1621,9 +1621,15 @@ async function dicionario(palavra){
   const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),6000);
   try{const j=await fetch(u,{signal:ctl.signal}).then(r=>r.json());clearTimeout(tm);
     const pg=Object.values((j.query||{}).pages||{})[0];if(!pg||pg.missing!==undefined||!pg.extract)return {defs:[]};
-    let tx=pg.extract;const i=tx.search(/==\s*Português\s*==/);if(i<0)return {defs:[]};tx=tx.slice(i);const fim=tx.slice(5).search(/\n==\s*[^=]+\s*==\n/);if(fim>0)tx=tx.slice(0,fim+5);
-    const defs=[];let cls="";tx.split("\n").forEach(l=>{const h=l.match(/^===+\s*(.+?)\s*===+$/);if(h){cls=h[1];return}const d=l.match(/^\s*\d+\.?\s+(.{3,})$/);if(d&&defs.length<6&&/substantivo|verbo|adjetivo|advérbio|pronome|preposição|conjunção|interjeição|locução|numeral|artigo/i.test(cls))defs.push([cls.replace(/\s*\d+$/,""),d[1].trim()])});
-    const r={defs,url:"https://pt.wiktionary.org/wiki/"+encodeURIComponent(pg.title)};try{localStorage.setItem(chave,JSON.stringify(r))}catch(e){}return r}
+    const L=pg.extract.split("\n");let i=L.findIndex(l=>/^=\s*Português\s*=\s*$/.test(l.trim()));if(i<0)return {defs:[]};
+    const POS=/substantivo|verbo|adjetivo|advérbio|pronome|preposição|conjunção|interjeição|locução|numeral|artigo|contração/i;
+    const defs=[];let sin="",cls="",primeira=false,emSin=false,pula=false;
+    for(i=i+1;i<L.length;i++){const l=L[i].trim();if(/^=\s*[^=].*=$/.test(l))break;if(!l)continue;
+      const h=l.match(/^(=+)\s*(.+?)\s*=+$/);if(h){emSin=/sinônimo/i.test(h[2]);if(h[1].length===2){cls=POS.test(h[2])?h[2].replace(/\s*\d+$/,""):"";pula=false;primeira=true}else pula=!emSin;continue}
+      if(emSin){if(!sin)sin=l;continue}
+      if(!cls||pula)continue;if(primeira){primeira=false;if(/\.|masculino|feminino|comum|invariável|plural/i.test(l)&&l.length<80)continue}
+      if(/^[a-zà-úç(]/.test(l)&&defs.length<6)defs.push([cls,l])}
+    const r={defs,sin,url:"https://pt.wiktionary.org/wiki/"+encodeURIComponent(pg.title)};try{localStorage.setItem(chave,JSON.stringify(r))}catch(e){}return r}
   catch(e){clearTimeout(tm);return null}
 }
 
@@ -1644,7 +1650,7 @@ async function significado(palavra,ctx,c){
     if(!r){dc.innerHTML=window.claude?"":`<p class="mut sm">Dicionário indisponível sem internet (palavras já consultadas ficam guardadas no aparelho).</p>`;return}
     if(!r.defs.length){dc.innerHTML=`<p class="mut sm">Não encontrei no dicionário.</p>`;return}
     dc.innerHTML=`<div class="box dicb"><b>Dicionário</b><ol></ol><p class="mut sm">Fonte: <a href="" target="_blank" rel="noopener">Wikcionário</a> (licença CC BY-SA). Fica guardado para consulta offline.</p></div>`;
-    const ol=dc.querySelector("ol");r.defs.forEach(([cl,df])=>{const li=document.createElement("li");const s=document.createElement("span");s.className="mut sm";s.textContent=cl+" · ";li.append(s,df);ol.appendChild(li)});
+    const ol=dc.querySelector("ol");r.defs.forEach(([cl,df])=>{const li=document.createElement("li");const s=document.createElement("span");s.className="mut sm";s.textContent=cl+" · ";li.append(s,df);ol.appendChild(li)});if(r.sin){const p=document.createElement("p");p.className="sm";p.textContent="Sinônimos: "+r.sin;ol.after(p)}
     const a=dc.querySelector("a");if(r.url&&r.url.startsWith("https://"))a.href=r.url;else a.removeAttribute("href")})}
   const sm=window.claude&&claude.use?await claude.use("sample").catch(()=>null):null;
   if(!sm||!d.isConnected)return;
