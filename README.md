@@ -10,6 +10,7 @@ App de estudo de Língua Portuguesa para concursos, pensado para tablet com cane
 - Mapa de calor do que mais cai, progresso por tema e estimativa de tempo
 - Plano de estudos: ciclo, cronômetro, revisões de 1, 7 e 30 dias e constância
 - Caderno para escrever com caneta (pautado, quadriculado ou liso) e rascunho por cima da tela
+- Marcações no texto (revisar, estudar mais, anotação) e significado de palavras: glossário de gramática e dicionário (Wikcionário, com cópia no aparelho das palavras já consultadas)
 
 ## Como instalar no tablet Android
 
