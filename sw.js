@@ -1,5 +1,5 @@
-// Cache do app para uso offline. Versão gerada a partir do conteúdo: 89e62cfaadcb
-const CACHE="gramatica-89e62cfaadcb";
+// Cache do app para uso offline. Versão gerada a partir do conteúdo: 8a8056dc5b7e
+const CACHE="gramatica-8a8056dc5b7e";
 const ARQUIVOS=["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "maskable-512.png", "apple-touch-icon.png", "ibm-plex-sans-latin-400-italic.woff2", "ibm-plex-sans-latin-400-normal.woff2", "ibm-plex-sans-latin-500-normal.woff2", "ibm-plex-sans-latin-600-normal.woff2", "ibm-plex-sans-latin-700-normal.woff2", "pdf.min.js", "pdf.worker.min.js"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ARQUIVOS.map(u=>new Request(u,{cache:"reload"})))).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE&&k!=="voz-neural").map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

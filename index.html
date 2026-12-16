@@ -3563,6 +3563,169 @@ const RIIS=mkMateria({id:"riis",nome:"RIISPOA",titulo:"RIISPOA esquematizado",de
 // Art. 210 do RIISPOA: texto literal tirado do lei.json (vigente em 02/12/2026). Não editar o texto.
 const PESC=[{"k": "peixe", "n": "Peixes", "ex": "tilápia, sardinha, pescada, salmão", "ref": "Art. 210, I", "ph": "inferior a 7,00", "it": [["a)", "superfície do corpo limpa, com relativo brilho metálico e reflexos multicores próprios da espécie, sem qualquer pigmentação estranha;"], ["b)", "olhos claros, vivos, brilhantes, luzentes, convexos, transparentes, ocupando toda a cavidade orbitária;"], ["c)", "brânquias ou guelras róseas ou vermelhas, úmidas e brilhantes com odor natural, próprio e suave;"], ["d)", "abdômen com forma normal, firme, não deixando impressão duradoura à pressão dos dedos;"], ["e)", "escamas brilhantes, bem aderentes à pele, e nadadeiras apresentando certa resistência aos movimentos provocados;"], ["f)", "carne firme, consistência elástica, da cor própria da espécie;"], ["g)", "vísceras íntegras, perfeitamente diferenciadas, peritônio aderente à parede da cavidade celomática;"], ["h)", "ânus fechado; e"], ["i)", "odor próprio, característico da espécie;"]]}, {"k": "camarao", "n": "Crustáceos", "ex": "camarão, lagosta, siri, caranguejo", "ref": "Art. 210, II", "ph": "inferior a 7,85", "it": [["a)", "aspecto geral brilhante, úmido;"], ["b)", "corpo em curvatura natural, rígida, artículos firmes e resistentes;"], ["c)", "carapaça bem aderente ao corpo;"], ["d)", "coloração própria da espécie, sem qualquer pigmentação estranha;"], ["e)", "olhos vivos, proeminentes;"], ["f)", "odor próprio e suave; e"], ["g)", "lagostas, siris e caranguejos, estarem vivos e vigorosos;"]]}, {"k": "ostra", "n": "Moluscos bivalves", "ex": "ostra, mexilhão, vieira, berbigão", "ref": "Art. 210, III, a", "ph": "inferior a 6,85", "it": [["1.", "estarem vivos, com valvas fechadas e com retenção de água incolor e límpida nas conchas;"], ["2.", "odor próprio e suave; e"], ["3.", "carne úmida, bem aderente à concha, de aspecto esponjoso, da cor característica de cada espécie;"]]}, {"k": "lula", "n": "Moluscos cefalópodes", "ex": "lula, polvo", "ref": "Art. 210, III, b", "ph": "inferior a 6,85", "it": [["1.", "pele lisa e úmida;"], ["2.", "olhos vivos, proeminentes nas órbitas;"], ["3.", "carne firme e elástica;"], ["4.", "ausência de qualquer pigmentação estranha à espécie; e"], ["5.", "odor próprio;"]]}, {"k": "caramujo", "n": "Moluscos gastrópodes", "ex": "escargot, búzio", "ref": "Art. 210, III, c", "ph": "inferior a 6,85", "it": [["1.", "carne úmida, aderida à concha, de cor característica de cada espécie;"], ["2.", "odor próprio e suave; e"], ["3.", "estarem vivos e vigorosos;"]]}, {"k": "ra", "n": "Anfíbios: carne de rã", "ex": "rã-touro", "ref": "Art. 210, IV, a", "ph": "", "it": [["1.", "odor suave e característico da espécie;"], ["2.", "cor rosa pálida na carne, branca e brilhante nas proximidades das articulações;"], ["3.", "ausência de lesões e elementos estranhos; e"], ["4.", "textura firme, elástica e tenra; e"]]}, {"k": "jacare", "n": "Répteis: carne de jacaré", "ex": "jacaré-do-pantanal", "ref": "Art. 210, V, a", "ph": "", "it": [["1.", "odor característico da espécie;"], ["2.", "cor branca rosada;"], ["3.", "ausência de lesões e elementos estranhos; e"], ["4.", "textura macia com fibras musculares dispostas uniformemente;"]]}, {"k": "tartaruga", "n": "Répteis: carne de quelônios", "ex": "tartarugas e cágados de criação", "ref": "Art. 210, V, b", "ph": "", "it": [["1.", "odor próprio e suave;"], ["2.", "cor característica da espécie, livre de manchas escuras; e"], ["3.", "textura firme, elástica e tenra."]]}];
 
+// AULAS AMPLIADAS DO RIISPOA: contexto prático, comparativos, como a banca cobra e pegadinhas.
+// Explicação separada da lei: os números exatos e o texto oficial ficam na lei seca (botões "Art." da aula).
+function RMAIS(n,secs){RIIS.AULA[n]=(RIIS.AULA[n]||[]).concat(secs)}
+const RB=(t,itens)=>[t,"<ul>"+itens.map(x=>"<li>"+x+"</li>").join("")+"</ul>"];
+
+RMAIS(1,[
+["Na prática","O RIISPOA (Decreto 9.013/2017) regulamenta duas leis: a <b>Lei 1.283/1950</b> (inspeção industrial e sanitária) e a <b>Lei 7.889/1989</b>. Ele vale para o <b>SIF</b>, mas também é a referência dos serviços estaduais e municipais. A inspeção acontece <b>no estabelecimento</b> que produz; no comércio varejista quem atua é a vigilância sanitária. Por isso uma questão sobre “fiscalização em supermercado” quase nunca é do MAPA."],
+["Comparativo: inspeção permanente × periódica","<table class=\"xt\"><tr><th>Permanente</th><th>Periódica</th></tr><tr><td>Presença do serviço oficial durante as operações</td><td>Visitas com frequência definida pelo risco</td></tr><tr><td>Obrigatória nos estabelecimentos de <b>abate</b> (ante e post mortem dependem do veterinário oficial)</td><td>Demais estabelecimentos (processamento, entrepostos, laticínios sem abate etc.)</td></tr></table>Confira as definições no art. 10 e as regras nos arts. 11 e seguintes (lei seca)."],
+RB("Como a banca cobra",["Troca de conceitos do art. 10: <b>estabelecimento</b>, <b>produto</b>, <b>matéria-prima</b>, <b>análise fiscal</b>, <b>análise de rotina</b>.","Quem inspeciona: MAPA (SIF), estados (SIE), municípios (SIM) e o <b>SISBI-POA</b> dentro do SUASA.","Inspeção permanente: abate."]),
+RB("Pegadinhas",["Achar que o RIISPOA se aplica ao varejo: no comércio varejista a competência é da <b>vigilância sanitária</b>.","Confundir inspeção (no estabelecimento) com fiscalização do trânsito (defesa agropecuária)."])
+]);
+
+RMAIS(2,[
+["Na prática","Nenhum estabelecimento pode funcionar sem <b>registro</b> (ou relacionamento) no serviço oficial. O processo começa pela aprovação do terreno e do projeto, passa pela construção e termina com a vistoria final e a concessão do número de registro, que vai aparecer no <b>carimbo</b>."],
+["Registro × relacionamento","<table class=\"xt\"><tr><th>Registro</th><th>Relacionamento</th></tr><tr><td>Estabelecimentos que produzem, processam ou armazenam com inspeção do SIF</td><td>Estabelecimentos que não precisam de registro (casos previstos), mas mantêm vínculo com o serviço oficial</td></tr><tr><td>Recebem número de registro</td><td>Recebem número de relacionamento</td></tr></table>Veja os arts. 25 a 32 para os casos exatos."],
+RB("Como a banca cobra",["Ordem das etapas do art. 28 (documentos, projeto, vistoria).","Interrupção do funcionamento por longo período e cancelamento do registro: prazos nos arts. 33 a 37.","Transferência de estabelecimento: o novo responsável assume as obrigações (arts. 38 a 40)."]),
+RB("Pegadinhas",["Registro é do <b>estabelecimento</b>; produto tem registro próprio (cap. 20).","Mudança de razão social ou de responsável sem comunicar o serviço oficial é infração."])
+]);
+
+RMAIS(3,[
+["Na prática","As instalações devem impedir a <b>contaminação cruzada</b>: fluxo da área suja para a limpa, sem retorno; pisos, paredes e tetos laváveis; água potável em quantidade suficiente; iluminação e ventilação adequadas; barreiras sanitárias (lava-botas, lavatórios) na entrada das áreas de produção."],
+RB("Como a banca cobra",["O estabelecimento só funciona com as instalações <b>completas</b> (art. 41).","Itens do art. 42: água, esgoto, vestiários, iluminação, ventilação, separação de áreas.","Exigências próprias de cada área (carnes, pescado, ovos, leite, abelhas) nos arts. 43 a 46."]),
+RB("Pegadinhas",["Madeira e materiais de difícil higienização: em regra não são permitidos em contato com alimento.","Instalações sanitárias não podem comunicar diretamente com as áreas de produção."])
+]);
+
+RMAIS(4,[
+["Na prática","Esta é a base dos <b>programas de autocontrole</b> (BPF, PPHO, APPCC) que o SIF verifica. O estabelecimento é responsável pela qualidade do que produz; o serviço oficial <b>verifica</b> se os controles funcionam."],
+["Autocontrole em uma tabela","<table class=\"xt\"><tr><th>Programa</th><th>O que controla</th></tr><tr><td>BPF (Boas Práticas de Fabricação)</td><td>condições gerais: pessoal, instalações, água, pragas, manutenção</td></tr><tr><td>PPHO (Procedimento Padrão de Higiene Operacional)</td><td>limpeza e sanitização antes e durante as operações</td></tr><tr><td>APPCC (Análise de Perigos e Pontos Críticos de Controle)</td><td>perigos específicos do processo e seus pontos críticos</td></tr></table>"],
+RB("Como a banca cobra",["Saúde do pessoal: atestado, afastamento de quem tem doença transmissível ou ferida exposta, uniformes limpos.","Prazos do art. 73 (comunicações ao serviço oficial).","Rastreabilidade: identificar a origem da matéria-prima e o destino do produto."]),
+RB("Pegadinhas",["Quem implementa o autocontrole é o <b>estabelecimento</b>; o SIF <b>verifica</b>.","Controle de pragas é obrigação do estabelecimento, com registros."])
+]);
+
+RMAIS(5,[
+["Na prática","O ante mortem é feito pelo médico-veterinário oficial nos currais/pocilgas/plataformas, antes do abate. Ele confere a documentação (GTA e informações da cadeia), observa os animais em repouso e em movimento e decide: <b>abate normal</b>, <b>abate de emergência</b>, <b>sequestro</b> para observação ou <b>condenação</b>."],
+["Destinos do ante mortem","<table class=\"xt\"><tr><th>Situação</th><th>Destino</th></tr><tr><td>Animal sadio</td><td>abate normal, após descanso, jejum e dieta hídrica</td></tr><tr><td>Doente, acidentado, com fratura, contundido</td><td>abate de emergência (imediato ou mediato)</td></tr><tr><td>Suspeito de doença</td><td>separado para exame mais detalhado e, se necessário, abate em separado</td></tr><tr><td>Morto no transporte ou nos currais</td><td>necropsia e destino conforme o caso; não vai para consumo</td></tr><tr><td>Suspeita de doença de notificação</td><td>comunicar o serviço de saúde animal</td></tr></table>"],
+RB("Como a banca cobra",["Documentação exigida na recepção.","Animais de espécies diferentes: segregação (art. 84-A).","Fêmeas em gestação adiantada ou recém-paridas: regras próprias (lei seca)."]),
+RB("Pegadinhas",["O ante mortem é feito pelo <b>serviço oficial</b>, não pelo responsável técnico da empresa.","Animal que morreu nos currais não vai para o abate normal."])
+]);
+
+RMAIS(6,[
+["Na prática","O abate segue a sequência: descanso, jejum e dieta hídrica → banho de aspersão (bovinos) → <b>insensibilização</b> → <b>sangria</b> imediata → esfola ou escaldagem/depilação (suínos e aves) → evisceração → divisão da carcaça → inspeção post mortem → refrigeração. A evisceração deve acontecer dentro do tempo previsto, sem romper vísceras."],
+["Emergência imediata × mediata","<table class=\"xt\"><tr><th>Imediata</th><th>Mediata</th></tr><tr><td>animais em sofrimento ou sem condições de aguardar</td><td>animais que podem aguardar o fim da matança normal</td></tr><tr><td>abatidos logo, em separado</td><td>abatidos depois, em separado</td></tr></table>Confira os casos nos arts. 105 a 111."],
+RB("Como a banca cobra",["Insensibilização obrigatória, salvo abate religioso autorizado.","Correlação entre carcaça e vísceras (identificação) até o fim da inspeção.","Sangria completa logo após a insensibilização."]),
+RB("Pegadinhas",["Abate de emergência não é o mesmo que matança de animais mortos: animal morto não é “abatido”.","Lavar a carcaça não corrige contaminação fecal: a área contaminada é removida."])
+]);
+
+RMAIS(7,[
+["Na prática","No post mortem, o veterinário oficial e os auxiliares examinam cabeça, vísceras e carcaça em linhas de inspeção. Qualquer alteração desvia a carcaça para o <b>Departamento de Inspeção Final (DIF)</b>, onde se faz o julgamento. O julgamento olha <b>a lesão</b> (localizada ou generalizada) e <b>o estado geral</b> do animal."],
+["Os destinos possíveis","<table class=\"xt\"><tr><th>Destino</th><th>Quando</th></tr><tr><td>Liberação</td><td>sem alterações, ou após retirada de parte afetada sem repercussão</td></tr><tr><td>Aproveitamento condicional</td><td>a carne pode ser consumida depois de tratamento: <b>frio, salga, calor</b> (cozimento, esterilização), ou destinação a produtos específicos (art. 172)</td></tr><tr><td>Condenação parcial</td><td>retirada da parte afetada</td></tr><tr><td>Condenação total</td><td>lesão generalizada, septicemia, caquexia, toxemia etc.</td></tr></table>"],
+RB("Como a banca cobra",["Tuberculose e brucelose: critérios de condenação total × parcial × aproveitamento condicional.","Abscessos múltiplos, piemia, septicemia: condenação total.","Tratamentos do art. 172 (frio, salga, calor)."]),
+RB("Pegadinhas",["Aproveitamento condicional <b>não</b> é liberação: exige tratamento antes do consumo.","Condenação de órgão não implica condenação da carcaça inteira."])
+]);
+
+RMAIS(8,[
+["Na prática","Cada espécie tem pontos próprios: <b>aves</b> (aerossaculite, contaminação, lesões de pele), <b>suínos</b> (cisticercose, linfadenites, erisipela), <b>bovinos</b> (cisticercose, tuberculose, hidatidose), <b>equídeos</b> (mormo, AIE), <b>ovinos e caprinos</b> (linfadenite caseosa)."],
+["Cisticercose: o raciocínio","A decisão depende do <b>número de cistos</b> e de estarem <b>vivos ou calcificados</b>, encontrados nos locais de eleição (masseteres, pterigoides, língua, coração, diafragma). Infestação discreta → aproveitamento pelo frio ou pela salga; intensa → destino industrial ou condenação. Os números exatos estão na aula (seção “Cisticercose: números”) e na lei seca."],
+RB("Como a banca cobra",["Locais de exame da cisticercose bovina.","Linfadenite caseosa (ovinos e caprinos): lesões localizadas × generalizadas.","Aves: critérios para condenação total e parcial."]),
+RB("Pegadinhas",["Cisto calcificado também conta.","Hidatidose condena o órgão, não necessariamente a carcaça."])
+]);
+
+RMAIS(9,[
+["Na prática","Pescado é muito perecível: o frescor cai rápido se a cadeia do frio falha. A inspeção usa <b>exame sensorial</b> (art. 210, por grupo: peixes, crustáceos, moluscos, anfíbios, répteis) e, quando necessário, <b>exames físico-químicos</b> (pH, bases voláteis totais) e microbiológicos. A aula tem os cartões com o texto literal do art. 210."],
+RB("Como a banca cobra",["Características do pescado fresco por grupo (olhos, brânquias, escamas, odor).","Limites de pH por grupo (art. 211, lei seca).","Destino do pescado impróprio e do apreendido."]),
+RB("Pegadinhas",["Odor amoniacal e brânquias escuras indicam pescado não fresco.","Pescado congelado também passa por inspeção."])
+]);
+
+RMAIS(10,[
+["Na prática","O ovo chega ao entreposto, passa por <b>ovoscopia</b> (exame contra a luz para ver câmara de ar, gema, manchas e trincas), classificação por categoria e tamanho, e é embalado. Ovos trincados e sujos têm destino especial; derivados (líquido, pasteurizado, em pó) só são produzidos em estabelecimento autorizado."],
+RB("Como a banca cobra",["Conceitos dos arts. 218 a 222 (ovo, ovo fresco, ovo de outras espécies).","Categorias e o que define cada uma (arts. 224 a 226).","Proibição de lavar ovos fora das condições previstas (art. 229)."]),
+RB("Pegadinhas",["Ovo de outras aves (codorna etc.) deve indicar a espécie.","Ovo trincado não vai para venda in natura como ovo íntegro."])
+]);
+
+RMAIS(11,[
+["Na prática","O leite sai da propriedade refrigerado, é transportado em caminhão isotérmico, chega ao posto ou à indústria, passa por análises de recepção (temperatura, acidez, alizarol, resíduos de antibióticos) e só então é beneficiado. Os padrões de qualidade do leite cru (contagem de células somáticas e contagem bacteriana) estão nas IN 76 e 77/2018."],
+["Tratamentos térmicos","<table class=\"xt\"><tr><th>Tratamento</th><th>Binômio</th></tr><tr><td>Pasteurização lenta</td><td>63 a 65 °C por 30 minutos</td></tr><tr><td>Pasteurização rápida (HTST)</td><td>72 a 75 °C por 15 a 20 segundos</td></tr><tr><td>UAT/UHT</td><td>130 a 150 °C por 2 a 4 segundos, com envase asséptico</td></tr></table>Confira o texto literal nos artigos de tratamento térmico (lei seca)."],
+RB("Como a banca cobra",["Definição de leite (ordenha completa e ininterrupta de vacas sadias, bem alimentadas e descansadas).","Proibição de leite de fêmeas no fim da gestação e logo após o parto (colostro).","Leite de animais tratados: respeitar a carência."]),
+RB("Pegadinhas",["Pasteurização elimina patógenos, mas não esteriliza.","Leite de outras espécies deve indicar a espécie de origem."])
+]);
+
+RMAIS(12,[
+["Na prática","Mel e derivados passam pela unidade de beneficiamento, onde se faz centrifugação, decantação, filtração e envase. O tratamento térmico (descristalização, pasteurização, desumidificação) segue binômio tempo × temperatura para não degradar o mel (HMF e diástase são indicadores). Os cartões da aula têm o texto literal dos arts. 413 a 426."],
+RB("Como a banca cobra",["Diferença entre Apis e abelhas sem ferrão; proibição de misturar.","Mel para uso industrial: rótulo e proibição de venda fracionada.","Advertência sobre crianças menores de 1 ano."]),
+RB("Pegadinhas",["Geleia real, cera e apitoxina aparecem só na lista das Apis.","Composto com adição de ingredientes: não pode usar açúcar como veículo."])
+]);
+
+RMAIS(13,[
+["Na prática","Esta parte abre os padrões de identidade dos produtos cárneos: o que pode entrar (ingredientes, aditivos autorizados), sal e salmoura, regulamentos técnicos (RTIQ) e definições de carne e carcaça. Na indústria, o RTIQ de cada produto (salsicha, linguiça, presunto…) é a régua do que pode ser vendido com aquele nome."],
+RB("Como a banca cobra",["Definição de carcaça por espécie (o que inclui e o que é retirado).","Aditivos: só os autorizados e nas quantidades permitidas.","Irradiação de alimentos: permitida conforme norma específica."]),
+RB("Pegadinhas",["Nome do produto exige atender ao RTIQ: fora do padrão não pode usar a denominação.","Carne mecanicamente separada (CMS) tem uso limitado (cap. 14)."])
+]);
+
+RMAIS(14,[
+["Na prática","Produtos cárneos se classificam pelo <b>processo</b> (frescal, cozido, curado, defumado, dessecado, maturado, empanado…) e pela forma. Muita questão pede a <b>definição</b>: por isso o app tem cartões de produtos com o texto literal e o botão “Definição completa”."],
+RB("Como a banca cobra",["Diferença entre embutido e não embutido; frescal × cozido × curado × maturado.","Uso de CMS e gorduras: limites por produto.","Charque × carne-de-sol × jerked beef (definições)."]),
+RB("Pegadinhas",["“Defumado” não significa “cozido”.","Salame e presunto cru são maturados/dessecados, não cozidos."])
+]);
+
+RMAIS(15,[
+["Na prática","Produtos não comestíveis são processados na <b>graxaria</b>, separada da área de comestíveis: farinhas de carne e ossos, sebo, farinha de sangue, farinha de penas. Materiais condenados são desnaturados e vão para esse destino. Desde o feed ban, proteína de ruminantes não pode ir para alimentação de ruminantes (ver Vet, cap. 29)."],
+RB("Como a banca cobra",["Conceito de produto não comestível (art. 322).","Destino dos condenados e desnaturação.","Separação física entre comestíveis e não comestíveis."]),
+RB("Pegadinhas",["Não comestível não é sinônimo de lixo: é matéria-prima de outras indústrias.","Graxaria não pode compartilhar área com produtos comestíveis."])
+]);
+
+RMAIS(16,[
+["Na prática","Derivados de pescado vão do fresco ao conservado: resfriado, congelado, salgado, seco, defumado, em conserva, surimi, empanados. Cada um tem definição própria nos arts. 331 a 348."],
+RB("Como a banca cobra",["Estados de conservação do pescado (fresco, resfriado, congelado, descongelado).","Diferença entre salgado e salgado seco.","Produtos à base de pescado (surimi, empanado)."]),
+RB("Pegadinhas",["Pescado descongelado não pode ser vendido como fresco.","Glaciamento (camada de gelo) não conta como peso do produto."])
+]);
+
+RMAIS(17,[
+["Na prática","Leite fluido é o leite beneficiado para consumo direto: pasteurizado, UAT (longa vida), integral, semidesnatado, desnatado. Creme e manteiga são os derivados da gordura do leite."],
+RB("Como a banca cobra",["Tipos de leite fluido pelo teor de gordura.","Diferença entre creme e manteiga (definições).","Classificação dos derivados lácteos (arts. 363 a 367)."]),
+RB("Pegadinhas",["Leite UAT não é “esterilizado em autoclave”: é aquecido em fluxo contínuo e envasado assepticamente.","Manteiga é produto da batedura do creme, não do leite inteiro."])
+]);
+
+RMAIS(18,[
+["Na prática","Queijo é o produto da coagulação do leite (enzimática, ácida ou mista) com separação do soro. A <b>maturação</b> muda textura e sabor e tem regras para queijos de leite cru (tempo mínimo e condições, lei seca)."],
+RB("Como a banca cobra",["Conceito de queijo fresco × maturado.","Datas de fabricação e de fim de maturação no rótulo.","Queijos de leite cru: requisitos de maturação."]),
+RB("Pegadinhas",["Requeijão e ricota têm definições próprias, diferentes de “queijo” comum.","Queijo processado é feito a partir de outros queijos."])
+]);
+
+RMAIS(19,[
+["Na prática","Aqui ficam os fermentados (iogurte, leite fermentado, coalhada, kefir), concentrados e desidratados (leite em pó, condensado, doce de leite) e outros. As diferenças entre definições caem muito: compare os percentuais e o processo de cada um na aula e na lei seca."],
+RB("Como a banca cobra",["Iogurte × leite fermentado × coalhada (micro-organismos e processo).","Leite em pó integral, parcialmente desnatado e desnatado.","Alegações no rótulo (sem lactose, light)."]),
+RB("Pegadinhas",["Bebida láctea não é leite fermentado.","Doce de leite é concentrado com açúcar, não fermentado."])
+]);
+
+RMAIS(20,[
+["Na prática","Todo produto precisa de <b>registro</b> no serviço oficial (salvo os isentos), com composição e processo aprovados, e de <b>rótulo</b> com as informações obrigatórias. O rótulo é o “documento” que liga o produto ao estabelecimento e ao serviço de inspeção (carimbo)."],
+RB("Como a banca cobra",["Informações obrigatórias do rótulo (art. 443): denominação, ingredientes, conteúdo, identificação do estabelecimento, carimbo, data, lote, conservação etc.","Vedações no rótulo (art. 445 e seguintes): informações falsas, que induzam a erro.","Produtos isentos de registro (art. 427-B)."]),
+RB("Pegadinhas",["Embalagem reaproveitada é, em regra, proibida.","Rótulo não pode sugerir propriedades que o produto não tem."])
+]);
+
+RMAIS(21,[
+["Na prática","O <b>carimbo de inspeção</b> é a marca oficial que garante que o produto foi inspecionado. Tem formato e dizeres definidos para cada uso (7 modelos no art. 467): carcaças, cortes, produtos embalados, produtos de uso industrial, entre outros."],
+RB("Como a banca cobra",["Elementos do carimbo: “Brasil”, “Inspecionado”, sigla do serviço (SIF) e número do estabelecimento.","Qual modelo vai em qual situação.","Proibição de usar o carimbo em produto que não foi inspecionado."]),
+RB("Pegadinhas",["Carimbo não é rótulo: o rótulo contém o carimbo.","Produto condenado não recebe carimbo de “inspecionado” para consumo."])
+]);
+
+RMAIS(22,[
+["Na prática","Amostras são colhidas pelo serviço oficial (análise fiscal) e pelo próprio estabelecimento (autocontrole). A <b>amostra fiscal</b> é colhida, em regra, em triplicata: uma parte vai para a análise no laboratório e as outras garantem a <b>contraprova</b> (confira a destinação de cada uma nos arts. 468 a 472). O interessado pode pedir a <b>análise de contraprova</b> em prazo definido."],
+RB("Como a banca cobra",["Triplicata e exceções (quando não se colhe em triplicata, art. 470, § 3º).","Prazo e procedimento da contraprova (arts. 473 a 474-B).","Reinspeção de produtos em trânsito ou armazenados."]),
+RB("Pegadinhas",["Resultado desfavorável na contraprova confirma a análise fiscal.","Amostra de produto perecível pode ser colhida sem triplicata nos casos previstos."])
+]);
+
+RMAIS(23,[
+["Na prática","Produtos de origem animal circulam com documentação sanitária; importados passam por inspeção no ponto de ingresso e precisam vir de estabelecimento habilitado no país de origem; exportados recebem <b>certificado sanitário</b> internacional, emitido pelo serviço oficial, conforme exigência do país importador."],
+RB("Como a banca cobra",["Requisitos para importar (habilitação do estabelecimento estrangeiro, certificado do país de origem).","Certificação sanitária na exportação: quem emite e com base em quê.","Transporte em veículos adequados e com temperatura controlada."]),
+RB("Pegadinhas",["Produto importado também precisa de rótulo em português e registro.","Certificado sanitário é emitido pelo serviço oficial, não pela empresa."])
+]);
+
+RMAIS(24,[
+["Na prática","Este capítulo diz <b>quem responde</b> pelas infrações (pessoas físicas e jurídicas, inclusive transportadores e quem comercializa), quais <b>medidas cautelares</b> o serviço oficial pode adotar na hora (apreensão, suspensão, interdição) e quando um produto é considerado <b>impróprio</b> para consumo."],
+RB("Como a banca cobra",["Medidas cautelares: aplicadas antes do fim do processo, para proteger a saúde.","Produto impróprio (art. 497): alterado, adulterado, fraudado, com prazo vencido, de origem clandestina etc.","Casos específicos por produto (arts. 498 a 503)."]),
+RB("Pegadinhas",["Medida cautelar não é penalidade.","Produto com prazo de validade vencido é impróprio, mesmo sem alteração aparente."])
+]);
+
+RMAIS(25,[
+["Na prática","As sanções vão da <b>advertência</b> à <b>cassação</b> do registro, passando por multa, apreensão/condenação, suspensão de atividades e interdição. A multa é graduada pela gravidade, e o processo garante <b>defesa e recurso</b>. Atenuantes, agravantes, reincidência e habitualidade mudam a pena."],
+RB("Como a banca cobra",["Lista de sanções do art. 508 e quando cabe cada uma.","Atenuantes × agravantes (art. 510).","Reincidência × habitualidade (conceitos e efeitos).","Prazos de defesa e de recurso (lei seca)."]),
+RB("Pegadinhas",["Advertência é para o infrator primário que não agiu com dolo ou má-fé (confira as condições no art. 508).","Penalidades podem ser aplicadas cumulativamente."])
+]);
+
 // Esquemas visuais de Português (conteúdo e exemplos originais). [[x]] = destaque.
 const PTESQ={
 20:[{t:"Quando usar a vírgula",c:"USE A VÍRGULA PARA",r:[
