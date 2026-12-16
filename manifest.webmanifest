@@ -1,7 +1,7 @@
 {
  "name": "Estudo para concursos",
  "short_name": "Concursos",
- "description": "Português e Veterinária para concursos: aulas, exemplos, questões comentadas, revisão espaçada e caderno com caneta. Funciona offline.",
+ "description": "Português, Veterinária, Matemática, Raciocínio Lógico e Informática para concursos. Funciona offline.",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
@@ -25,6 +25,52 @@
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Começar treino",
+   "short_name": "Treino",
+   "url": "./#treino",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "Revisão do dia",
+   "short_name": "Revisar",
+   "url": "./#revisar",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "Cronômetro de estudo",
+   "short_name": "Cronômetro",
+   "url": "./#plano",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "Esquemas",
+   "short_name": "Esquemas",
+   "url": "./#esquemas",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
   }
  ]
 }
