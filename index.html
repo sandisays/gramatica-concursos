@@ -94,6 +94,9 @@ mark.dz{background:none;color:inherit;border-radius:4px;padding:0 2px;font-weigh
 .estres{display:grid;gap:.45em;font-size:.85em}.estres div{padding:.45em .7em;border-radius:10px;background:color-mix(in srgb,var(--pri) 8%,var(--card))}
 .estctl{display:flex;justify-content:center;gap:10px}.estctl .btn{min-width:64px}
 .estprog{height:4px;background:#3a3e46;border-radius:2px;margin-top:8px}.estprog i{display:block;height:100%;background:var(--pri);border-radius:2px;width:0;transition:width .3s}
+.pzf{font-size:1.15rem;line-height:1.5}.pzl{color:var(--pri);border-bottom:2px dashed var(--pri);padding:0 4px}.pzr{font-size:1.6rem;font-weight:800;color:var(--pri);margin:.4em 0}
+.pnl{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}.pnr{display:block;text-decoration:none;color:inherit}.pnb{height:8px;border-radius:4px;background:var(--line);margin:8px 0}.pnb i{display:block;height:100%;border-radius:4px;background:var(--pri)}
+.rrv{list-style:none;padding:0}.rrv li{padding:6px 0;border-bottom:1px solid var(--line)}.rk{color:#3c8d4f}.rx{color:#c0392b}
 </style>
 </head>
 <body>
@@ -4833,13 +4836,13 @@ let PDFJS=null;
 function carregaPdf(){if(PDFJS)return Promise.resolve(PDFJS);
   const tenta=(src,w)=>new Promise((ok,er)=>{const s=document.createElement("script");s.src=src;s.onload=()=>{if(window.pdfjsLib){pdfjsLib.GlobalWorkerOptions.workerSrc=w;PDFJS=pdfjsLib;ok(PDFJS)}else er()};s.onerror=er;document.head.appendChild(s)});
   return tenta("pdf.min.js","pdf.worker.min.js").catch(()=>tenta("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js","https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"))}
-async function pdfTexto(file){const lib=await carregaPdf();const doc=await lib.getDocument({data:await file.arrayBuffer()}).promise;let out=[];
+async function pdfTexto(file,linear){const lib=await carregaPdf();const doc=await lib.getDocument({data:await file.arrayBuffer()}).promise;let out=[];
   for(let p=1;p<=doc.numPages;p++){const pg=await doc.getPage(p),tc=await pg.getTextContent();const L={};
     tc.items.forEach(it=>{if(!it.str)return;const y=Math.round(it.transform[5]/3);(L[y]=L[y]||[]).push([it.transform[4],it.str])});
     const vw=pg.view[2];const cols=[[],[]];// duas colunas: separa pela metade da página quando houver texto dos dois lados
     Object.keys(L).map(Number).sort((a,b)=>b-a).forEach(y=>{const its=L[y].sort((a,b)=>a[0]-b[0]);const esq=its.filter(i=>i[0]<vw*0.48),dir=its.filter(i=>i[0]>=vw*0.48);
       if(esq.length)cols[0].push(esq.map(i=>i[1]).join(" ").replace(/\s+/g," ").trim());if(dir.length)cols[1].push(dir.map(i=>i[1]).join(" ").replace(/\s+/g," ").trim())});
-    const duasCols=cols[1].length>8&&cols[0].length>8;out.push(duasCols?cols[0].concat(cols[1]).join("\n"):Object.keys(L).map(Number).sort((a,b)=>b-a).map(y=>L[y].sort((a,b)=>a[0]-b[0]).map(i=>i[1]).join(" ").replace(/\s+/g," ").trim()).join("\n"))}
+    const duasCols=!linear&&cols[1].length>8&&cols[0].length>8;out.push(duasCols?cols[0].concat(cols[1]).join("\n"):Object.keys(L).map(Number).sort((a,b)=>b-a).map(y=>L[y].sort((a,b)=>a[0]-b[0]).map(i=>i[1]).join(" ").replace(/\s+/g," ").trim()).join("\n"))}
   return out.join("\n")}
 // índice de palavras por capítulo de todas as matérias, para classificar as questões
 let IDXC=null;
@@ -4856,18 +4859,24 @@ function classifica(texto,matPref,minSc){const {docs,tok,df,N}=idxCap();const tf
   return best&&best.sc>=(minSc||.06)?best:null}
 const SECOES=[[/CONHECIMENTOS GERAIS|ATUALIDADES|REGIONA|HIST[ÓO]RIA|GEOGRAFIA|DIREITO|[ÉE]TICA NO SERVI|INGL[ÊE]S|ESPANHOL/i,[null]],[/L[ÍI]NGUA PORTUGUESA|^PORTUGU[ÊE]S/i,["pt"]],[/RACIOC[ÍI]NIO|L[ÓO]GIC/i,["rl","mat"]],[/MATEM[ÁA]TICA/i,["mat","rl"]],[/INFORM[ÁA]TICA|TECNOLOGIA DA INFORMA/i,["info"]],[/CONHECIMENTOS ESPEC[ÍI]FICOS|MEDICINA VETERIN|ESPEC[ÍI]FIC/i,["vet"]],[/LEGISLA[ÇC][ÃA]O|SA[ÚU]DE P[ÚU]BLICA|SUS\b/i,["vet",null]]];
 function secoesDe(txt){const ls=txt.replace(/\r/g,"").split("\n");const mapa={};let cur=null;const re=/^Quest(?:ão|ao|ÃO)\s*0*(\d+)\b/i;
-  ls.forEach(l=>{const t=l.trim();if(t.length>2&&t.length<60&&t.split(" ").length<=7&&/^(CONHECIMENTOS|L[ÍI]NGUA|MATEM|RACIOC|INFORM|LEGISLA|NO[ÇC][ÕO]ES|ATUALIDADES|PORTUGU|HIST[ÓO]RIA|GEOGRAFIA|DIREITO|SA[ÚU]DE P[ÚU]BLICA|[ÉE]TICA NO|PROVA OBJETIVA DE)/i.test(t)&&!/[.;:?]$/.test(t)){const h=SECOES.find(x=>x[0].test(t));if(h)cur=h[1]}const m=t.match(re);if(m)mapa[+m[1]]=cur});return mapa}
-function metaDe(nome,txt){const t=(nome+" "+txt.slice(0,3000));const ano=(t.match(/\b(20[0-3]\d|199\d)\b/)||[])[1]||"";
-  const BS=["Cebraspe","Cespe","FGV","Fafipa","FURB","Fepese","Instituto AOCP","AOCP","Cesgranrio","Vunesp","FCC","Idecan","Quadrix","Fundatec","Consulplan","IBFC","Objetiva","IADES","UFPR","Ibade","Instituto Access","Avança SP","Selecon","Legalle"];
-  const b=BS.find(x=>new RegExp("\\b"+x.replace(/ /g,"\\s+")+"\\b","i").test(t))||"";
-  return {banca:b==="AOCP"?"Instituto AOCP":b==="Cespe"?"Cebraspe":b,ano,org:""}}
+  ls.forEach(l=>{const t=l.trim().replace(/^[-–—•*=\s]+|[-–—•*=\s]+$/g,"");if(t.length>2&&t.length<60&&t.split(" ").length<=7&&/^(CONHECIMENTOS|MEDICINA VETERIN|L[ÍI]NGUA|MATEM|RACIOC|INFORM|LEGISLA|NO[ÇC][ÕO]ES|ATUALIDADES|PORTUGU|HIST[ÓO]RIA|GEOGRAFIA|DIREITO|SA[ÚU]DE P[ÚU]BLICA|[ÉE]TICA NO|PROVA OBJETIVA DE)/i.test(t)&&!/[.;:?]$/.test(t)){const h=SECOES.find(x=>x[0].test(t));if(h)cur=h[1]}const m=t.match(re);if(m)mapa[+m[1]]=cur});return mapa}
+const BSLUG={"cespe-cebraspe":"Cebraspe","cebraspe":"Cebraspe","instituto-aocp":"Instituto AOCP","aocp":"Instituto AOCP","objetiva":"Objetiva","furb":"FURB","unesc":"UNESC","idcap":"IDCAP","cpcon":"CPCON","ameosc":"AMEOSC","fepese":"Fepese","fgv":"FGV","fafipa":"Fafipa","fundatec":"Fundatec","vunesp":"Vunesp","idecan":"Idecan","consulplan":"Consulplan","ibfc":"IBFC","quadrix":"Quadrix","fcc":"FCC","esaf":"ESAF","instituto-access":"Instituto Access","fundeste":"Fundeste","cetrede":"Cetrede","ibam":"IBAM","consulpam":"Consulpam","legalle":"Legalle","instituto-legalle":"Legalle","fenix":"Fênix","instituto-fenix":"Fênix","la-salle":"La Salle","ufv":"UFV","ufrrj":"UFRRJ"};
+function orgDeSlug(slug){const m=slug.match(/-(?:19|20)\d\d-(.+)$/);if(!m)return "";let tk=m[1].split("-");const k=tk.findIndex(w=>/^(medico|medica|veterinari|analista|tecnico|professor|auditor|fiscal|agente|assistente|prova|gabarito|com)/.test(w));if(k>0)tk=tk.slice(0,k);
+  const UF=/^(ac|al|ap|am|ba|ce|df|es|go|ma|mt|ms|mg|pa|pb|pr|pe|pi|rj|rn|rs|ro|rr|sc|sp|se|to)$/;let uf="";if(tk.length>1&&UF.test(tk[tk.length-1]))uf=tk.pop().toUpperCase();
+  const peq=/^(de|da|do|das|dos|e)$/;const t=tk.map((w,i)=>peq.test(w)&&i?w:w.length<=5&&!/^(prefeitura|camara)$/.test(w)&&!/[aeiou]{2}/.test(w)&&i<2&&tk.length<=2?w.toUpperCase():w[0].toUpperCase()+w.slice(1)).join(" ").replace(/^Prefeitura De /,"Prefeitura de ").replace(/^Camara/,"Câmara");
+  const AC={"Biguacu":"Biguaçu","Camboriu":"Camboriú","Sao":"São","Joao":"João","Westfalia":"Westfália","Icara":"Içara","Ipaam":"IPAAM","Itajai":"Itajaí","Florianopolis":"Florianópolis","Chapeco":"Chapecó","Maringa":"Maringá","Cascavel":"Cascavel","Parana":"Paraná","Goias":"Goiás","Ceara":"Ceará","Piaui":"Piauí","Para":"Pará"};let o=t.split(" ").map(w=>AC[w]||w).join(" ");if(/^IF$/i.test(o)&&uf)return "IF"+uf;return o+(uf?` (${uf})`:"")}
+function metaDe(nome,txt){const slug=nome.toLowerCase().replace(/\.pdf$/,"");const t=(nome+" "+txt.slice(0,3000));const ano=(slug.match(/-(20[0-3]\d|199\d)-/)||t.match(/\b(20[0-3]\d|199\d)\b/)||[])[1]||"";
+  let b="";const pre=Object.keys(BSLUG).sort((a,c)=>c.length-a.length).find(k=>slug.startsWith(k+"-"));if(pre)b=BSLUG[pre];
+  if(!b){const BS=["Cebraspe","Cespe","FGV","Fafipa","FURB","Fepese","Instituto AOCP","AOCP","Cesgranrio","Vunesp","FCC","Idecan","Quadrix","Fundatec","Consulplan","IBFC","Objetiva Concursos","IADES","UFPR","Ibade","Instituto Access","Avança SP","Selecon","Legalle","UNESC","IDCAP","CPCON","AMEOSC"];
+    b=BS.find(x=>new RegExp("\\b"+x.replace(/ /g,"\\s+")+"\\b","i").test(t))||"";if(b==="AOCP")b="Instituto AOCP";if(b==="Cespe")b="Cebraspe";if(b==="Objetiva Concursos")b="Objetiva"}
+  return {banca:b,ano,org:orgDeSlug(slug)}}
 async function importaLote(files,log){const provas=[],gabs=[];
   for(const f of files){log(`Lendo ${f.name}…`);let txt="";try{txt=await pdfTexto(f)}catch(e){log(`Não consegui ler ${f.name} (PDF escaneado ou protegido?).`);continue}
-    const nq=(txt.match(/Quest(?:ão|ao|ÃO)\s*0*\d+/gi)||[]).length;const ehGab=/gabarito/i.test(f.name)||(/gabarito/i.test(txt.slice(0,1500))&&nq<5);
-    (ehGab?gabs:provas).push({f,txt,nq})}
+    const nq=(txt.match(/Quest(?:ão|ao|ÃO)\s*0*\d+/gi)||[]).length;const nq2=nq||(txt.match(/\d{1,3}\s*ª\s*QUEST[ÃA]O/gi)||[]).length;const ehGab=!/com-?gabarito/i.test(f.name)&&(/-gabarito\.pdf$/i.test(f.name)||(/gabarito/i.test(f.name)&&nq2<5)||(/gabarito/i.test(txt.slice(0,1500))&&nq2<5));
+    if(ehGab){try{txt=await pdfTexto(f,true)}catch(e){}}(ehGab?gabs:provas).push({f,txt,nq:Object.keys(parseProva(txt)).length||nq2})}
   return {provas,gabs}}
 function salvaLote(itens){let n=0,sem=0,fora=0;itens.forEach(({pid,meta,txt,gab,nomeGab})=>{
-    const Q=parseProva(txt),G=parseGab(gab||""),sec=secoesDe(txt),conhecida=PRV[pid];const mp={};if(conhecida)conhecida.itens.forEach(i=>mp[i[0]]=i);
+    const Q=parseProva(txt),G=parseGab(gab||"",/veterin/i.test(txt.slice(0,4000)+" "+(meta&&meta.org||""))?"VETERIN":""),sec=secoesDe(txt),conhecida=PRV[pid];const mp={};if(conhecida)conhecida.itens.forEach(i=>mp[i[0]]=i);
     IMP.q=IMP.q.filter(x=>x.pid!==pid);
     Object.entries(Q).forEach(([k,v])=>{k=+k;let mat=null,cap=null,ass="";
       if(mp[k]){mat=mp[k][1];cap=mp[k][2];ass=mp[k][3]}
@@ -4875,7 +4884,7 @@ function salvaLote(itens){let n=0,sem=0,fora=0;itens.forEach(({pid,meta,txt,gab,
         const c=classifica(v.st.replace(/<br>/g," ")+" "+Object.values(v.ops).join(" "),pref?pref.filter(Boolean):null,pref&&pref.includes(null)?.12:pref?.03:.08);if(!c){fora++;return}mat=c.mat;cap=c.n;
         const ch=MATS[mat].CH.find(x=>x.n===cap);ass=ch?ch.t:""}
       if(!cap){fora++;return}
-      const g=G[k];if(!g||g==="anulada")sem++;
+      const g=G[k]||v.g;if(!g||g==="anulada")sem++;
       IMP.q.push({pid,n:k,mat,cap,ass,st:v.st,ops:v.ops,g:g&&g!=="anulada"?g:null,meta});n++});
   });
   try{localStorage.setItem(IMPK,JSON.stringify(IMP))}catch(e){return {erro:true}}
@@ -4884,15 +4893,30 @@ function salvaLote(itens){let n=0,sem=0,fora=0;itens.forEach(({pid,meta,txt,gab,
 function parseProva(txt){
   let ls=txt.replace(/\r/g,"").split("\n").map(l=>l.trim()).filter(Boolean);
   const cnt={};ls.forEach(l=>cnt[l]=(cnt[l]||0)+1);
-  ls=ls.filter(l=>(cnt[l]<3||/^\(/.test(l))&&!/^\d{1,3}$/.test(l));
-  const out={};const re=/^Quest(?:ão|ao|ÃO)\s*0*(\d+)\b\.?/i;let cur=null;
-  ls.forEach(l=>{const m=l.match(re);if(m){cur=+m[1];out[cur]=[];const r=l.replace(re,"").trim();if(r)out[cur].push(r)}else if(cur!==null)out[cur].push(l)});
+  ls=ls.filter(l=>cnt[l]<3||/^\(/.test(l)||/^\d{1,3}$/.test(l));
+  ls=ls.map(l=>l.replace(/^([a-eA-E])\s*\)\s+/,(_,x)=>"("+x.toUpperCase()+") "));
+  const reQ=/^Quest(?:ão|ao|ÃO)\s*0*(\d+)\b\.?/i,reOrd=/^(\d{1,3})\s*ª\s*QUEST[ÃA]O\b\.?/i,reN=/^(\d{1,3})\s*[).–-]\s+(?=\S)/,reSo=/^(\d{1,3})$/;
+  const out={};let cur=null,nextL="A";
+  const semPar=!/\([A-E]\)\s/.test(txt);
+  ls.forEach(l=>{if(semPar&&cur!==null&&new RegExp("^"+nextL+"\\s+\\S").test(l)&&(nextL!=="A"||/(assinale|op[çc][ãa]o|corret|incorret|\?)/i.test((out[cur]||[]).join(" ")))){l="("+nextL+") "+l.slice(1).trim();nextL=String.fromCharCode(nextL.charCodeAt(0)+1)}else if(cur!==null&&l.startsWith("("+nextL+")"))nextL=String.fromCharCode(nextL.charCodeAt(0)+1);let m=l.match(reQ),r=null,n=null;
+    if(m){n=+m[1];r=l.replace(reQ,"")}
+    else if((m=l.match(reOrd))){n=+m[1];r=l.replace(reOrd,"")}
+    else if((m=l.match(reN))&&(+m[1]===(cur===null?1:cur+1))&&!/^\([A-E]\)/.test(l)){n=+m[1];r=l.replace(reN,"")}
+    else if((m=l.match(reSo))){if(+m[1]===(cur===null?1:cur+1)&&!(out[cur]&&!/\(A\)/.test(out[cur].join(" "))&&cur!==null)){n=+m[1];r=""}else return}
+    if(n!==null&&!(n in out)){cur=n;nextL="A";out[cur]=[];r=(r||"").trim();if(r)out[cur].push(r)}else if(cur!==null)out[cur].push(l)});
   const R={};Object.entries(out).forEach(([n,arr])=>{let t="";arr.forEach(l=>{t+=(/^(\(__\)|\(\s*\)|[IVX]+\s*[.–-]|[1-9]\s*[.–-])/.test(l)&&t?"\n":(t?" ":""))+l});
+    let g=null;t=t.replace(/\(\s*Correta:\s*([A-E])\s*\)/i,(_,x)=>{g=x.toUpperCase();return ""});
     const k=t.search(/\(A\)\s/);if(k<0)return;const st=t.slice(0,k).trim(),ops={};
     t.slice(k).replace(/\(([A-E])\)\s*([\s\S]*?)(?=\s*\([A-E]\)\s|$)/g,(_,L,v)=>{ops[L]=v.trim().replace(/\s+/g," ")});
-    if(Object.keys(ops).length>=2)R[n]={st:esc(st).replace(/\n/g,"<br>"),ops:Object.fromEntries(Object.entries(ops).map(([a,b])=>[a,esc(b)]))}});
+    if(Object.keys(ops).length>=2)R[n]={st:esc(st).replace(/\n/g,"<br>"),ops:Object.fromEntries(Object.entries(ops).map(([a,b])=>[a,esc(b)])),g}});
   return R}
-function parseGab(t){const g={};(t||"").toUpperCase().replace(/(\d{1,3})\s*[-–.:)=]?\s*([A-E]|ANULADA|X)\b/g,(_,n,l)=>{g[+n]=l.length===1&&l!=="X"?l:"anulada"});return g}
+function parseGab(t,cargo){const g={};let ls=(t||"").toUpperCase().replace(/\r/g,"").split("\n").map(l=>l.replace(/\s+/g," ").trim()).filter(Boolean);
+  if(cargo){const re=new RegExp(cargo,"i");const tem=l=>l&&(/\b\d{1,3}\s*[:)\-.]?\s*([A-E]|ANULADA)\b/.test(l)||/^(QUEST[ÃA]O\s*)?\d{1,3}( \d{1,3}){3,}$/.test(l));const i=ls.findIndex((l,k)=>re.test(l)&&!/\d/.test(l)&&(tem(ls[k+1])||tem(ls[k+2])));if(i>=0){let j=ls.findIndex((l,k)=>k>i+1&&/^[A-ZÀ-Ú ()\-–\/]{6,}$/.test(l)&&!/^(QUEST|GABARITO|PROVA|TIPO)/.test(l)&&!/^([A-EXN] )+[A-EXN]$/.test(l));ls=ls.slice(i,j>0?j:undefined)}}
+  const nums=l=>{const x=l.replace(/^(QUEST[ÃA]O|QUEST[ÕO]ES|N[º°]|ITEM)\s*/,"").split(" ");return x.length>=4&&x.every(v=>/^\d{1,3}$/.test(v))?x.map(Number):null};
+  const lets=l=>{const x=l.replace(/^(GABARITO|RESPOSTA|PROVA\s*\d*|TIPO\s*\d*)\s*/,"").split(" ");return x.length>=4&&x.every(v=>/^([A-E]|X|N|\*|ANULADA)$/.test(v))?x:null};
+  for(let k=0;k<ls.length-1;k++){const n=nums(ls[k]);if(!n)continue;const L=lets(ls[k+1]);if(!L||L.length!==n.length)continue;n.forEach((q,i)=>{if(q>0&&!(q in g))g[q]=/^[A-E]$/.test(L[i])?L[i]:"anulada"});k++}
+  if(Object.keys(g).length>=5)return g;
+  ls.join("\n").replace(/(\d{1,3})\s*[-–.:)=]?\s*([A-E]|ANULADA|X)\b/g,(_,n,l)=>{if(!(+n in g))g[+n]=l.length===1&&l!=="X"?l:"anulada"});return g}
 function vImportar(){
   const ps=(typeof PROVAS!=="undefined"?PROVAS:[]);
   const feitas={};IMP.q.forEach(x=>{if(!PRV[x.pid]&&x.meta)PRV[x.pid]={id:x.pid,...x.meta,itens:[]};feitas[x.pid]=feitas[x.pid]||{n:0,g:0};feitas[x.pid].n++;if(x.g)feitas[x.pid].g++});
@@ -4916,10 +4940,10 @@ function vImportar(){
     if(!r.provas.length){log("Nenhuma prova com questões encontrada nos arquivos.");return}
     log(`${r.provas.length} prova(s) e ${r.gabs.length} gabarito(s) lidos. Confira e toque em Importar tudo.`);
     const sim=(a,b)=>{const ta=new Set(norm(a).split(/[^a-z0-9]+/)),tb=norm(b).split(/[^a-z0-9]+/);return tb.filter(w=>w.length>2&&ta.has(w)).length};
-    out.innerHTML=r.provas.map((p,i)=>{const m=metaDe(p.f.name,p.txt);const melhor=r.gabs.map((g,j)=>[sim(p.f.name,g.f.name),j]).sort((a,b)=>b[0]-a[0])[0];const gj=r.gabs.length===1?0:melhor&&melhor[0]>0?melhor[1]:-1;
+    out.innerHTML=r.provas.map((p,i)=>{const m=metaDe(p.f.name,p.txt);const base=n=>n.toLowerCase().replace(/-(prova-com-gabarito|prova|gabarito)\.pdf$/,"").replace(/\.pdf$/,"");const exato=r.gabs.findIndex(g=>base(g.f.name)===base(p.f.name));const melhor=r.gabs.map((g,j)=>[sim(p.f.name,g.f.name),j]).sort((a,b)=>b[0]-a[0])[0];const temInl=/\(Correta:\s*[A-E]\)/i.test(p.txt);const gj=exato>=0?exato:temInl?-1:r.gabs.length===1?0:melhor&&melhor[0]>=4?melhor[1]:-1;
       return `<div class="box lp" data-i="${i}"><b>${esc(p.f.name)}</b> <span class="mut sm">· ${p.nq} questões encontradas</span>
-      <div class="filt"><label>Banca<input class="lb" value="${esc(m.banca)}"></label><label>Ano<input class="la" value="${esc(m.ano)}" inputmode="numeric"></label><label>Órgão<input class="lo" placeholder="Ex.: Prefeitura de Camboriú"></label>
-      <label>Gabarito<select class="lg"><option value="-1">sem gabarito (colar depois)</option>${r.gabs.map((g,j)=>`<option value="${j}"${j===gj?" selected":""}>${esc(g.f.name)}</option>`).join("")}</select></label></div></div>`}).join("")+`<button class="btn big" id="lall">Importar tudo</button>`;
+      <div class="filt"><label>Banca<input class="lb" value="${esc(m.banca)}"></label><label>Ano<input class="la" value="${esc(m.ano)}" inputmode="numeric"></label><label>Órgão<input class="lo" value="${esc(m.org)}" placeholder="Ex.: Prefeitura de Camboriú"></label>
+      <label>Gabarito<select class="lg"><option value="-1">${/\(Correta:\s*[A-E]\)/i.test(p.txt)?"gabarito dentro da prova":"sem gabarito (colar depois)"}</option>${r.gabs.map((g,j)=>`<option value="${j}"${j===gj?" selected":""}>${esc(g.f.name)}</option>`).join("")}</select></label></div></div>`}).join("")+`<button class="btn big" id="lall">Importar tudo</button>`;
     $("#lall").onclick=()=>{const itens=[...out.querySelectorAll(".lp")].map(el=>{const p=r.provas[+el.dataset.i],gj=+el.querySelector(".lg").value;const meta={banca:el.querySelector(".lb").value.trim(),ano:el.querySelector(".la").value.trim(),org:el.querySelector(".lo").value.trim()};
       const pid="u"+(norm(meta.banca+meta.ano+meta.org+p.f.name).replace(/[^a-z0-9]/g,"").slice(0,40));return {pid,meta,txt:p.txt,gab:gj>=0?r.gabs[gj].txt:""}});
       itens.forEach(it=>{PRV[it.pid]=PRV[it.pid]||{id:it.pid,...it.meta,itens:[]}});
@@ -5412,6 +5436,67 @@ function estFecha(){ESTD.auto=false;estPara();const ov=document.getElementById("
 window.addEventListener("hashchange",()=>{const ov=document.getElementById("estd");if(ov&&!ov.hidden)estFecha()});
 function estudioBotoes(){return `<button class="btn s sm" data-est="slides" title="Ver a aula em slides">🖼️ Slides</button>${VOZ?`<button class="btn s sm" data-est="vid" title="Slides narrados que avançam sozinhos">🎬 Vídeo</button><button class="btn s sm" data-est="pod" title="Aula em forma de conversa, com duas vozes">🎙️ Podcast</button>`:""}`}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-est]");if(!b)return;const n=+(location.hash.match(/cap-(\d+)/)||[])[1];const c=CH.find(x=>x.n===n);if(c)estAbre(c,b.dataset.est)});
+// ================= FLASHCARDS DE PRAZOS E NÚMEROS · PAINEL GERAL · REVISÃO AUTOMÁTICA DA REDAÇÃO =================
+
+// ---- Flashcards de números: frases das aulas (e da lei seca do RIISPOA) com número + unidade; o número vira lacuna ----
+const PZ_UN="(?:dias?|horas?|h\\b|minutos?|min\\b|segundos?|meses|m[eê]s|anos?|semanas?|°\\s?C|%|mL|ml|litros?|L\\b|km|metros?|m\\b|mm|cm|kg|g\\b|UI\\/mL|doses?|vezes|anos de idade|cabeças|aves|animais)";
+const PZ_RE=new RegExp("(\\d+(?:[.,]\\d+)?(?:\\s?(?:a|e|ou|-|–)\\s?\\d+(?:[.,]\\d+)?)?)\\s?("+PZ_UN+")","i");
+function pzCartas(){const out=[],vistos=new Set();
+  const add=(frase,cap,orig)=>{frase=frase.replace(/\s+/g," ").trim();if(frase.length<35||frase.length>260)return;const m=frase.match(PZ_RE);if(!m)return;const k=frase.slice(0,80);if(vistos.has(k))return;vistos.add(k);
+    out.push({id:"pz"+cap+"-"+out.length,cap,orig,frente:frase.replace(m[0],"<b class=\"pzl\">____ "+m[2]+"</b>"),verso:m[0],frase})};
+  for(const c of CH){for(const [,h] of (c.a||[])){const t=estTxt(h);t.split(/(?<=[.!?;])\s+/).forEach(f=>add(f,c.n,"aula"))}}
+  if(MAT==="riis"&&typeof VLEI!=="undefined"){for(const c of CH){const arts=[...new Set((c.a||[]).map(x=>x[1]).join(" ").match(/data-a="([^"]+)"/g)||[])].map(s=>s.slice(8,-1));arts.forEach(a=>{const L=VLEI.a[a];if(!L)return;(L[1]||[]).forEach(b=>add(b[2],c.n,"Art. "+a+(b[1]?" "+b[1]:"")))})}}
+  return out}
+function vPrazos(){P();S.pz=S.pz||{};const todas=pzCartas();const hoje=Math.floor(Date.now()/864e5);
+  const due=todas.filter(c=>{const r=S.pz[c.id];return !r||r.d<=hoje});const fila=shuf(due).slice(0,20);let i=0,acerto=0;
+  app.innerHTML=`<h1>Flashcards de prazos e números</h1><p class="mut">Montados sozinhos a partir das aulas${MAT==="riis"?" e do texto literal do RIISPOA":""} de ${esc(M.nome)}: tudo o que tem dias, horas, meses, temperatura, porcentagem, dose. ${todas.length} cartões no total, ${due.length} para hoje.</p><div id="pzb"></div>`;
+  const box=$("#pzb");
+  const mostra=()=>{if(i>=fila.length){save();box.innerHTML=`<div class="box"><h2>Fim da rodada</h2><p>Você sabia ${acerto} de ${fila.length}.</p><p class="mut sm">Os que você errou voltam amanhã; os que acertou, em alguns dias.</p><div class="chips"><button class="btn" onclick="vPrazos()">Mais 20</button><a class="btn s" href="#inicio">Início</a></div></div>`;return}
+    const c=fila[i];box.innerHTML=`<div class="box pzc"><p class="mut sm">${i+1} de ${fila.length} · <a class="lk" href="#cap-${c.cap}">cap. ${c.cap}</a>${c.orig!=="aula"?" · "+esc(c.orig)+" (literal)":""}</p><p class="pzf">${c.frente}</p><div id="pzv" hidden><p class="pzr">${esc(c.verso)}</p><p class="mut sm">${esc(c.frase)}</p></div><div class="chips" id="pzbt"><button class="btn" id="pzm">Mostrar resposta</button></div></div>`;
+    $("#pzm").onclick=()=>{$("#pzv").hidden=false;$("#pzbt").innerHTML=`<button class="btn s" id="pzn">✘ Não sabia</button><button class="btn" id="pzs">✔ Sabia</button>`;
+      const marca=ok=>{const r=S.pz[c.id]||{n:0};r.n=ok?Math.min((r.n||0)+1,6):0;r.d=hoje+(ok?[1,3,7,14,30,60,90][r.n]:1);S.pz[c.id]=r;if(ok)acerto++;i++;mostra()};
+      $("#pzn").onclick=()=>marca(false);$("#pzs").onclick=()=>marca(true)}};
+  if(!fila.length)box.innerHTML=`<div class="box"><p>Nada para revisar hoje. Volte amanhã!</p></div>`;else mostra()}
+
+// ---- Painel geral: todas as matérias num lugar só ----
+function vPainel(){const linhas=Object.entries(MATS).map(([k,O])=>{let st={};if(k===MAT)st=S;else{try{st=JSON.parse(localStorage.getItem(QKEY(k))||"null")||{}}catch(e){}}
+    const q=Object.values(st.q||{}),feitas=q.length,certas=q.filter(v=>v===1).length,aulas=Object.keys(st.a||{}).length,tot=O.CH.length;
+    const erros={};Object.entries(st.q||{}).forEach(([id,v])=>{if(v!==1){const qq=(O.CH.find(c=>(c.q||[]).some(x=>x.id===id))||{});if(qq.n)erros[qq.n]=(erros[qq.n]||0)+1}});
+    const pior=Object.entries(erros).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([n,v])=>{const c=O.CH.find(x=>x.n==n);return c?`${esc(c.t)} (${v})`:""}).filter(Boolean);
+    return {k,O,feitas,certas,aulas,tot,pior}});
+  const tq=linhas.reduce((s,l)=>s+l.feitas,0),tc=linhas.reduce((s,l)=>s+l.certas,0);
+  app.innerHTML=`<h1>Painel geral</h1><p class="mut">Todas as matérias num lugar só. ${tq} questões respondidas, ${tq?Math.round(tc*100/tq):0}% de acerto.</p>
+  <div class="pnl">${linhas.map(l=>{const ac=l.feitas?Math.round(l.certas*100/l.feitas):null,pa=Math.round(l.aulas*100/l.tot);
+    return `<a class="box pnr" href="?m=${l.k}#progresso" data-mat="${l.k}"><div class="top"><b>${esc(l.O.nome)}</b><span class="mut sm">${l.aulas}/${l.tot} aulas</span></div>
+    <div class="pnb"><i style="width:${pa}%"></i></div><p class="sm">${l.feitas?`${l.feitas} questões · <b style="color:${ac>=70?"#3c8d4f":ac>=50?"#c98a1b":"#c0392b"}">${ac}% de acerto</b>`:"Nenhuma questão ainda"}</p>${l.pior.length?`<p class="mut sm">Mais erros: ${l.pior.join(" · ")}</p>`:""}</a>`}).join("")}</div>
+  <p class="mut sm">Dica: comece pela matéria com menor acerto e mais peso na prova.</p>`}
+
+// ---- Redação: revisão automática (funciona sem internet), além da correção pelo Claude ----
+const RED_GIRIA=/\b(tipo assim|a gente|né|pra|pro|tá|vc|tb|muito top|galera|coisa)\b/gi;
+const RED_CON=/\b(além disso|ademais|portanto|logo|assim|desse modo|dessa forma|no entanto|contudo|todavia|entretanto|porém|em suma|por fim|por conseguinte|nesse sentido|em primeiro lugar|em segundo lugar|ou seja|isto é|uma vez que|visto que|já que|embora|ainda que)\b/gi;
+function redRevisa(t){const par=t.split(/\n\s*\n|\n/).map(x=>x.trim()).filter(Boolean),w=t.trim()?t.trim().split(/\s+/).length:0;
+  const fr=t.split(/(?<=[.!?])\s+/).filter(x=>x.trim()),longas=fr.filter(f=>f.split(/\s+/).length>45).length;
+  const giria=[...new Set((t.match(RED_GIRIA)||[]).map(x=>x.toLowerCase()))],con=[...new Set((t.match(RED_CON)||[]).map(x=>x.toLowerCase()))];
+  const eu=(t.match(/\b(eu|meu|minha|acho|acredito|penso)\b/gi)||[]).length,perg=(t.match(/\?/g)||[]).length;
+  const pal=(t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").match(/[a-z]{5,}/g)||[]),cont={};pal.forEach(p=>cont[p]=(cont[p]||0)+1);
+  const rep=Object.entries(cont).filter(([p,n])=>n>=5&&!/^(saude|animal|animais|doenca|publica|controle)$/.test(p)).sort((a,b)=>b[1]-a[1]).slice(0,4);
+  const it=[];const ok=(b,txt)=>it.push(`<li class="${b?"rk":"rx"}">${b?"✔":"✘"} ${txt}</li>`);
+  ok(w>=250&&w<=420,`Tamanho: ${w} palavras ${w<250?"(curto: a maioria das bancas espera de 250 a 400)":w>420?"(longo: cuidado com o limite de linhas)":"(dentro do esperado)"}`);
+  ok(par.length>=4&&par.length<=6,`Parágrafos: ${par.length} ${par.length<4?"(o ideal é 4 ou 5: introdução, 2 ou 3 de desenvolvimento e conclusão)":par.length>6?"(muitos parágrafos curtos)":""}`);
+  ok(con.length>=4,`Conectivos: ${con.length} diferentes${con.length?" ("+con.slice(0,6).join(", ")+")":""}${con.length<4?". Use mais para ligar as ideias (além disso, portanto, no entanto…)":""}`);
+  ok(!longas,longas?`${longas} frase(s) com mais de 45 palavras: divida para não perder a clareza`:"Frases com tamanho bom");
+  ok(!eu,eu?`1ª pessoa ou opinião explícita (${eu}x): prefira a impessoalidade (“é necessário”, “observa-se”)`:"Texto impessoal");
+  ok(!giria.length,giria.length?`Linguagem informal: ${giria.join(", ")}`:"Sem gírias ou abreviações");
+  ok(!perg,perg?`${perg} pergunta(s) retórica(s): em dissertação, afirme`:"Sem perguntas retóricas");
+  ok(!rep.length,rep.length?`Palavras repetidas: ${rep.map(([p,n])=>p+" ("+n+"x)").join(", ")}. Use sinônimos ou pronomes`:"Sem repetição excessiva");
+  const ult=(par[par.length-1]||"").toLowerCase();ok(/portanto|em suma|dessa forma|assim|logo|conclui|diante|por fim|desse modo/.test(ult),"Conclusão começa ou contém um conectivo de fechamento (portanto, em suma, diante disso…)");
+  return `<ul class="rrv">${it.join("")}</ul><p class="mut sm">Revisão automática da forma. Ela não avalia o conteúdo técnico; para isso, use a correção comentada.</p>`}
+if(typeof ROTAS!=="undefined"){ROTAS.prazos=vPrazos;ROTAS.painel=vPainel;
+  const vR0=ROTAS.redacao;ROTAS.redacao=()=>{vR0();const ta=$("#rta");if(!ta)return;const b=document.createElement("div");b.className="box";b.innerHTML=`<h2>Revisão automática</h2><p class="mut sm">Confere tamanho, parágrafos, conectivos, frases longas, 1ª pessoa, gírias, perguntas e repetições. Funciona sem internet.</p><button class="btn s" id="rrb">Revisar minha redação</button><div id="rro"></div>`;
+    const ref=$("#rcl");ref?ref.parentNode.insertBefore(b,ref):app.appendChild(b);$("#rrb").onclick=()=>{const t=ta.value.trim();$("#rro").innerHTML=t.split(/\s+/).length<40?`<p class="mut">Escreva pelo menos 40 palavras no teclado.</p>`:redRevisa(t)}}}
+// atalhos no menu Mais e na tela inicial
+document.addEventListener("click",e=>{if(!e.target.closest("#bmais"))return;setTimeout(()=>{const ml=document.querySelector(".sheet .mlist");if(ml&&!ml.querySelector('[href="#prazos"]')){ml.insertAdjacentHTML("afterbegin",`<a class="mrow" href="#painel"><span class="mt"><b>Painel geral</b></span><span class="chev">›</span></a><a class="mrow" href="#prazos"><span class="mt"><b>Flashcards de prazos e números</b></span><span class="chev">›</span></a>`);ml.querySelectorAll(".mrow").forEach(x=>x.addEventListener("click",()=>fechaFolha()))}},60)});
+new MutationObserver(()=>{const t=document.querySelector(".tiles");if(t&&!t.querySelector('[href="#prazos"]'))t.insertAdjacentHTML("beforeend",`<a class="tile t1" href="#prazos"><span class="ti2">⏱️</span><b>Prazos e números</b><small>Flashcards automáticos</small></a><a class="tile t3" href="#painel"><span class="ti2">📊</span><b>Painel geral</b><small>Todas as matérias</small></a>`)}).observe(document.getElementById("app")||document.body,{childList:true});
 {let ly=0;addEventListener("scroll",()=>{const t=document.querySelector(".tabs");const y=scrollY;if(t&&innerWidth<=700)t.classList.toggle("esc",y>ly+4&&y>300);ly=y},{passive:true})}
 {const vb=document.getElementById("voltar");const PAI={cartoes:"revisar",erros:"revisar",revisao:"revisar"};const pilha=[];let voltando=false,ult=(location.hash||"#inicio").slice(1);
   const atual=()=>(location.hash||"#inicio").slice(1);
